@@ -1,8 +1,12 @@
+import me.modmuss50.mpp.ReleaseType
+
 plugins {
     id("dev.kikugie.stonecutter")
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
+    id("co.uzzu.dotenv.gradle") version "4.0.0"
 }
 
-stonecutter active "26.1_2-fabric"
+stonecutter active "26.3-fabric"
 
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
@@ -18,10 +22,9 @@ stonecutter parameters {
         match(loader, "fabric", "neoforge")
     }
 
-    swaps["mod_version"] = "\"${properties.get<String>("mod.version")}\";"
+    swaps["mod_version"] = "\"${properties["mod.version"]}\";"
     swaps["minecraft"] = "\"${node.metadata.version}\";"
-    constants["release"] = properties.get<String>("mod.id") != "template"
-    dependencies["fapi"] = properties.getOrNull<String>("deps.fabric_api") ?: "0"
+    targets["fapi"] = properties.getOrNull("deps.fabric_api") ?: "0"
 
     replacements {
         string(current.parsed >= "1.21.11") {
@@ -32,4 +35,27 @@ stonecutter parameters {
             replace("classTweaker v2 named", "classTweaker v2 official")
         }
     }
+}
+
+publishMods {
+    val token: String? = env.fetchOrNull("GITHUB_TOKEN")
+    dryRun = token == null || sc.properties.getAs<Boolean>("publish.dry_run")
+
+    type = ReleaseType.STABLE
+    version = sc.properties["mod.version"]
+    displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]}"
+    changelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG-latest.md")).asText
+
+    github {
+        accessToken = token
+        repository = "electricsteve/Bundle-Tweak"
+        commitish = "main"
+        tagName = "v${sc.properties["mod.version"]}"
+        allowEmptyFiles = true
+    }
+}
+
+
+stonecutter tasks {
+    order("publishModrinth")
 }

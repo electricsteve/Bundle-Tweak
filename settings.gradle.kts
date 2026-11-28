@@ -11,10 +11,10 @@ pluginManagement {
 
 plugins {
     // Check the latest version on https://stonecutter.kikugie.dev/blog/changes/0.9
-    id("dev.kikugie.stonecutter") version "0.9.7"
+    id("dev.kikugie.stonecutter") version "0.10"
 
     // Used for cross-compat for 26.1+ and older versions (https://codeberg.org/KikuGie/loom-back-compat)
-    id("dev.kikugie.loom-back-compat") version "0.4.2"
+    id("dev.kikugie.loom-back-compat") version "0.4.3"
 
     // Sometimes it is needed to make Gradle run at all, so it doesn't hurt to have
     // (https://github.com/gradle/foojay-toolchains)
@@ -46,8 +46,26 @@ stonecutter {
         match("1.18_1.20.4", "fabric", version = "1.18") // Because 1.18 requires java 17
         match("1.20.5_1.20.6", "fabric", version = "1.20.5")
         match("1.21_1.21.11", "fabric", "neoforge", version = "1.21") // When neo appeared (well when it started gaining traction)
-        match("26.1_2", "fabric", "neoforge", version = "26.1")
-        vcsVersion = "26.1_2-fabric"
+        match("26.1.2", "fabric", "neoforge", version = "26.1")
+        match("26.2", "fabric", "neoforge", version = "26.2")
+        match("26.3", "fabric", "neoforge", version = "26.3")
+        vcsVersion = "26.3-fabric"
+    }
+}
+
+gradle.lifecycle.beforeProject {
+    repositories {
+        /**
+         * Restricts dependency search of the given [groups] to the [maven URL][url],
+         * improving the setup speed.
+         */
+        fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
+            forRepository { maven(url) { name = alias } }
+            filter { groups.forEach(::includeGroup) }
+        }
+        strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
+        strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+        strictMaven("https://maven.kikugie.dev/snapshots", "KikuGie Snapshots", "dev.kikugie.fletching-table")
     }
 }
 

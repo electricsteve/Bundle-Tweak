@@ -11,9 +11,6 @@ import static dev.electricsteve.bundletweak.BundleTweakCommon.*;
 public class BundleTweakNeoForge {
     public BundleTweakNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         LOGGER.info("Hello NeoForge world!");
-
-        //? if !release
-        //LOGGER.warn("I'm still a template!");
     }
 }
 *///?}

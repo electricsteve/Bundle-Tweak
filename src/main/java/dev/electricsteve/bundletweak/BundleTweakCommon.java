@@ -9,8 +9,8 @@ public class BundleTweakCommon {
      * That way, it's clear which mod wrote info, warnings, and errors.
      */
     public static final Logger LOGGER = LoggerFactory.getLogger("bundletweak");
-    public static final String VERSION = /*$ mod_version*/ "0.1.0";
-    public static final String MINECRAFT = /*$ minecraft*/ "26.1";
+    public static final String VERSION = /*$ mod_version*/"0.1.1";
+    public static final String MINECRAFT = /*$ minecraft*/"26.3";
 
 //    /**
 //     * Adapts to the {@link Identifier} changes introduced in 1.21.

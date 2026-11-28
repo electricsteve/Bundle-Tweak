@@ -1,11 +1,14 @@
+import me.modmuss50.mpp.ReleaseType
+
 plugins {
     // This plugin applies the correct loom variant based on the Minecraft version
     id("dev.kikugie.loom-back-compat")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 // DO NOT set group = ...!
 version = "${property("mod.version")}+${sc.current.version}"
-base.archivesName = "${property("mod.id") as String}-fabric"
+base.archivesName = "BundleTweak-fabric"
 
 val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
@@ -18,19 +21,6 @@ val requiredJava: JavaVersion = when {
 // This can be used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
     ?.asList().orEmpty().map { it.toString() }
-
-repositories {
-    /**
-     * Restricts dependency search of the given [groups] to the [maven URL][url],
-     * improving the setup speed.
-     */
-    fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
-        forRepository { maven(url) { name = alias } }
-        filter { groups.forEach(::includeGroup) }
-    }
-    strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
-    strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-}
 
 dependencies {
     /**
@@ -75,7 +65,7 @@ java {
     sourceCompatibility = requiredJava
 
     toolchain {
-        vendor = JvmVendorSpec.ADOPTIUM
+//        vendor = JvmVendorSpec.ADOPTIUM
         languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
     }
 }
@@ -101,7 +91,7 @@ tasks {
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         filesMatching("*.mixins.json") { expand("java" to mixinJava) }
 
-        exclude("META-INF/neoforge.mods.toml")
+        exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "META-INF/accesstransformer.cfg", "pack.mcmeta")
     }
 
     register<Copy>("buildAndCollect") {
@@ -112,5 +102,34 @@ tasks {
         // loomx.mod(Sources)Jar returns the jar task for the applied loom variant
         from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+    }
+}
+
+publishMods {
+    val modrinthToken: String? = env.fetchOrNull("MODRINTH_TOKEN")
+    val publishMr: Boolean = sc.properties.getAs("publish.modrinth")
+    val releaseToken: String? = env.fetchOrNull("GITHUB_TOKEN")
+    val publishRelease: Boolean = sc.properties.getAs("publish.github")
+
+    dryRun = sc.properties.getAs<Boolean>("publish.dry_run")
+            || (publishMr && modrinthToken == null)
+            || (publishRelease && releaseToken == null)
+    type = ReleaseType.of(sc.properties["publish.status"])
+    file = loomx.modJar.flatMap { it.archiveFile }
+    additionalFiles.from(loomx.modSourcesJar.flatMap { it.archiveFile })
+    displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]} for Fabric ${sc.current.version}"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG-latest.md")).asText
+    modLoaders.add("fabric")
+
+    if (publishMr) modrinth {
+        projectId = sc.properties["publish.modrinth_id"]
+        accessToken = modrinthToken
+        minecraftVersions.addAll(compatibleVersions)
+        requires("fabric-api")
+    }
+
+    if (publishRelease) github {
+        accessToken = releaseToken
+        parent(rootProject.tasks.named("publishGithub"))
     }
 }

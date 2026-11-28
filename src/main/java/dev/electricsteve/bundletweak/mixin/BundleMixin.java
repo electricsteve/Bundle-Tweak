@@ -31,14 +31,14 @@ public class BundleMixin {
 			//? if >=26.1 {
 			CallbackInfoReturnable<DataResult<Fraction>> cir) {
 			//? } else if >=1.20.5 {
-			//CallbackInfoReturnable<Fraction> cir) {
-			//? } else
+			/*CallbackInfoReturnable<Fraction> cir) {
+			*///? } else
 			//CallbackInfoReturnable<Integer> cir) {
 		//? if >=26.1 {
 		cir.setReturnValue(DataResult.success(Fraction.getFraction(1, 64)));
 		//? } else if >=1.20.5 {
-		//cir.setReturnValue(Fraction.getFraction(1, 64));
-		//? } else
+		/*cir.setReturnValue(Fraction.getFraction(1, 64));
+		*///? } else
 		//cir.setReturnValue(1);
 	}
 }
