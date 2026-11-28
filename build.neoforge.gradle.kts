@@ -108,6 +108,7 @@ publishMods {
     type = ReleaseType.of(sc.properties["publish.status"])
     file = tasks.jar.flatMap { it.archiveFile }
     additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
+    version = sc.properties["mod.version"]
     displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]} for NeoForge ${sc.current.version}"
     changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG-latest.md")).asText
     modLoaders.add("neoforge")

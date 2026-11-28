@@ -117,6 +117,7 @@ publishMods {
     type = ReleaseType.of(sc.properties["publish.status"])
     file = loomx.modJar.flatMap { it.archiveFile }
     additionalFiles.from(loomx.modSourcesJar.flatMap { it.archiveFile })
+    version = sc.properties["mod.version"]
     displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]} for Fabric ${sc.current.version}"
     changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG-latest.md")).asText
     modLoaders.add("fabric")
